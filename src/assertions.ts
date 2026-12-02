@@ -1,7 +1,7 @@
 import type { Mock } from "node:test";
 import { isMockFunction } from "./is-mock-function.ts";
 import { buildMockMatchers } from "./matchers/mocks.ts";
-import { buildValueMatchers } from "./matchers/objects.ts";
+import { buildValueMatchers } from "./matchers/build-value-matchers.ts";
 import type {
   LooseMockFunction,
   UnknownFunction,
