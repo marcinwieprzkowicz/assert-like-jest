@@ -8,6 +8,7 @@ import { isInstanceOf } from "./is-instance-of.ts";
 import { containsDeep } from "../utils/contain-deep.ts";
 import { describeValue } from "../utils/describe-value.ts";
 import { getLength } from "../utils/get-length.ts";
+import { format } from "../utils/format.ts";
 
 /**
  * Creates the main value matchers object.
@@ -23,7 +24,7 @@ export function buildValueMatchers(actual: unknown): ValueMatchers {
     toEqual(expected: unknown) {
       assert.ok(
         isDeepStrictEqual(actual, expected),
-        `Expected ${JSON.stringify(actual)} to be deeply equal to ${JSON.stringify(expected)}`,
+        `Expected ${format(actual)} to be deeply equal to ${format(expected)}`,
       );
     },
 
@@ -70,8 +71,8 @@ export function buildValueMatchers(actual: unknown): ValueMatchers {
       assert.ok(
         containsDeep(actual, item),
         typeof actual === "string"
-          ? `Expected value to contain substring ${JSON.stringify(item)}`
-          : `Expected value to contain element deeply equal to ${JSON.stringify(item)}`,
+          ? `Expected value to contain substring ${format(item)}`
+          : `Expected value to contain element deeply equal to ${format(item)}`,
       );
     },
 

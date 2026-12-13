@@ -5,6 +5,7 @@ import { isInstanceOf } from "./is-instance-of.ts";
 import { describeValue } from "../utils/describe-value.ts";
 import { getLength } from "../utils/get-length.ts";
 import { containsDeep } from "../utils/contain-deep.ts";
+import { format } from "../utils/format.ts";
 
 /**
  * Creates the negated matchers object used by `.not`.
@@ -46,8 +47,8 @@ export function buildNotMatchers(notActual: unknown): NegatedValueMatchers {
       assert.ok(
         !containsDeep(notActual, item),
         typeof notActual === "string"
-          ? `Expected value not to contain substring ${JSON.stringify(item)}`
-          : `Expected value not to contain element deeply equal to ${JSON.stringify(item)}`,
+          ? `Expected value not to contain substring ${format(item)}`
+          : `Expected value not to contain element deeply equal to ${format(item)}`,
       );
     },
 
