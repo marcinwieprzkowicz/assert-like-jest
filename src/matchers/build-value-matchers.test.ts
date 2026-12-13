@@ -212,4 +212,30 @@ describe("buildValueMatchers", () => {
       buildValueMatchers(fn2).toThrow(/expects a class or constructor/);
     });
   });
+
+  describe("complex values in failure messages", () => {
+    it("toContainEqual passes with BigInt items", () => {
+      buildValueMatchers([1n]).toContainEqual(1n);
+      buildValueMatchers([1n]).not.toContainEqual(2n);
+    });
+
+    it("toContainEqual passes with circular items", () => {
+      const circular: Record<string, unknown> = {};
+      circular.self = circular;
+      buildValueMatchers([circular]).toContainEqual(circular);
+      buildValueMatchers([circular]).not.toContainEqual({ other: true });
+    });
+
+    it("toEqual passes with BigInt values", () => {
+      buildValueMatchers({ a: 1n }).toEqual({ a: 1n });
+      buildValueMatchers({ a: 1n }).toStrictEqual({ a: 1n });
+    });
+
+    it("reports BigInt items readably when the assertion fails", () => {
+      const fn = () => { buildValueMatchers([1n]).toContainEqual(2n); };
+      buildValueMatchers(fn).toThrow(/2n/);
+      const fn2 = () => { buildValueMatchers([1n]).not.toContainEqual(1n); };
+      buildValueMatchers(fn2).toThrow(/1n/);
+    });
+  });
 });

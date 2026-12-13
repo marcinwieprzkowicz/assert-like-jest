@@ -23,7 +23,7 @@ npm run test:static    # eslint ./src
 src/assertions.ts                    # exports: expect(), mocked()
 src/matchers/build-value-matchers.ts # value matchers (toBe … + P0) and the `.not` they expose
 src/matchers/build-not-matchers.ts   # negated matchers reachable via expect(value).not
-src/matchers/mocks.ts                # mock matchers: toHaveBeenCalledXxx, lastCall, not
+src/matchers/mocks.ts                # mock matchers: toHaveBeenCalled, toHaveBeenCalledTimes, toHaveBeenCalledWith, toHaveBeenLastCalledWith, lastCall, not
 src/matchers/is-instance-of.ts       # instanceof, rethrowing V8's arrow-function error clearly
 src/matchers/validate-constructor.ts # rejects a non-function right-hand side of instanceof
 src/is-mock-function.ts              # runtime type guard for Node.js mock.fn() output
@@ -32,11 +32,12 @@ src/utils/is-function.ts             # tag-based function check (rejects functio
 src/utils/describe-value.ts          # renders a value's constructor name for messages
 src/utils/contain-deep.ts            # deep containment used by toContainEqual
 src/utils/get-length.ts              # reads .length for toHaveLength
+src/utils/format.ts                  # util.inspect failure messages (never throws on BigInt or cycles)
 ```
 
 - `expect(value)` is typed with overloads: `Mock<F>` → `MockMatchers<F> & ValueMatchers`, everything else → `MockMatchers<LooseMockFunction> & ValueMatchers` — a unified Jest-style surface where every input gets both matcher sets; mock matchers throw a clear `TypeError` when called on a non-mock.
 - `isMockFunction()` checks the runtime `mock.calls` array — matchers throw `TypeError` if the guard fails rather than silently crashing. The check reads `fn.mock` via property access (not the `in` operator): current Node.js serves `mock` through an exotic `[[Get]]` that `in` cannot see.
-- `.not` support is partial: P0 value matchers (`toBeNull`, `toBeDefined`, `toBeUndefined`, `toHaveLength`, `toContainEqual`, `toBeInstanceOf`) support negation; mock matchers have `.not.toHaveBeenCalled()`. `toBe`, `toEqual`, `toStrictEqual`, and `toThrow` do not yet.
+- `.not` support is partial: P0 value matchers (`toBeNull`, `toBeDefined`, `toBeUndefined`, `toHaveLength`, `toContainEqual`, `toBeInstanceOf`) and `toHaveBeenCalled()` support negation. `toBe`, `toEqual`, `toStrictEqual`, and `toThrow` do not yet.
 - **Where helpers go:** `src/utils/` when they know nothing about matchers; `src/matchers/` when an error message names one (e.g. `toBeInstanceOf() expects…`). Tests sit next to the module they cover: `build-value-matchers.test.ts`, `build-not-matchers.test.ts`, `assertions.test.ts`.
 
 ## Conventions & gotchas
