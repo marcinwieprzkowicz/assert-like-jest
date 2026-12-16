@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import { buildValueMatchers } from "./build-value-matchers.ts";
+import { any } from "../asymmetric/matchers.ts";
 
 describe("buildValueMatchers", () => {
   describe("toBe", () => {
@@ -241,6 +242,48 @@ describe("buildValueMatchers", () => {
       buildValueMatchers(fn).toThrow(/2n/);
       const fn2 = () => { buildValueMatchers([1n]).not.toContainEqual(1n); };
       buildValueMatchers(fn2).toThrow(/1n/);
+    });
+  });
+
+  describe("asymmetric matchers in value matchers", () => {
+    it("toEqual defers to nested matchers", () => {
+      buildValueMatchers({ id: 1, name: "a" }).toEqual({ id: any(Number), name: any(String) });
+      const fn = () => { buildValueMatchers({ id: "x" }).toEqual({ id: any(Number) }); };
+      buildValueMatchers(fn).toThrow();
+    });
+
+    it("toEqual honors matchers on the received side (Review Focus #3)", () => {
+      buildValueMatchers({ id: any(Number) }).toEqual({ id: 1 });
+    });
+
+    it("toStrictEqual and toContainEqual accept nested matchers", () => {
+      buildValueMatchers({ n: 1 }).toStrictEqual({ n: any(Number) });
+      buildValueMatchers([1, "two"]).toContainEqual(any(String));
+    });
+
+    it("renders matchers readably in failure messages (Review Focus #5)", () => {
+      const fn = () => { buildValueMatchers({ id: "x" }).toEqual({ id: any(Number) }); };
+      buildValueMatchers(fn).toThrow(/Any<Number>/);
+    });
+
+    it("no-matcher comparisons unchanged (Review Focus #1)", () => {
+      const fn = () => { buildValueMatchers(new Date(1)).toEqual(new Date(2)); };
+      buildValueMatchers(fn).toThrow(/deeply equal/);
+      buildValueMatchers({ a: 1 }).toEqual({ a: 1 });
+    });
+
+    // Review Focus #1: the known limitation is pinned, not accidental.
+    it("does not nest matchers inside class instances (known limitation)", () => {
+      class Config {
+        public port: unknown;
+
+        public constructor(port: unknown) {
+          this.port = port;
+        }
+      }
+      const fn = () => { buildValueMatchers(new Config(any(Number))).toEqual(new Config(8080)); };
+      buildValueMatchers(fn).toThrow();
+      buildValueMatchers(new Config(8080)).toEqual(new Config(8080));
     });
   });
 });

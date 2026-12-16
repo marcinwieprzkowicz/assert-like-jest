@@ -1,6 +1,6 @@
 import assert, { type AssertPredicate } from "node:assert";
 import { isFunction } from "../utils/is-function.ts";
-import { isDeepStrictEqual } from "node:util";
+import { equals } from "../asymmetric/equals.ts";
 import { buildNotMatchers } from "./build-not-matchers.ts";
 import type { ValueMatchers } from "../types.ts";
 import { validateConstructor } from "./validate-constructor.ts";
@@ -23,13 +23,16 @@ export function buildValueMatchers(actual: unknown): ValueMatchers {
 
     toEqual(expected: unknown) {
       assert.ok(
-        isDeepStrictEqual(actual, expected),
+        equals(actual, expected),
         `Expected ${format(actual)} to be deeply equal to ${format(expected)}`,
       );
     },
 
     toStrictEqual(expected: unknown) {
-      assert.deepStrictEqual(actual, expected);
+      assert.ok(
+        equals(actual, expected),
+        `Expected ${format(actual)} to be strictly deeply equal to ${format(expected)}`,
+      );
     },
 
     toThrow(error: AssertPredicate) {

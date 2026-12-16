@@ -1,5 +1,7 @@
 import { describe, it, mock } from "node:test";
 import { expect, mocked } from "../assertions.ts";
+import { buildMockMatchers } from "./mocks.ts";
+import { any } from "../asymmetric/matchers.ts";
 
 // A plain (non-mock) function: typed like a mock via the expect(fn: UnknownFunction)
 // overload, which promises MockMatchers & ValueMatchers at runtime.
@@ -143,6 +145,24 @@ describe("Mock matchers", () => {
     it("throws TypeError for non-mock values", () => {
       const call = () => { expect(notAMock).not.toHaveBeenCalled(); };
       expect(call).toThrow(/expects a Node.js mock function/);
+    });
+  });
+
+  describe("asymmetric matchers in mock matchers", () => {
+    it("toHaveBeenCalledWith and toHaveBeenLastCalledWith accept matchers", () => {
+      const fn = mock.fn((x: number) => x);
+      fn(7);
+      const matchers = buildMockMatchers(fn);
+      matchers.toHaveBeenCalledWith(any(Number));
+      matchers.toHaveBeenLastCalledWith(any(Number));
+      const call = () => { buildMockMatchers(fn).toHaveBeenCalledWith(any(String)); };
+      expect(call).toThrow();
+    });
+
+    it("toHaveBeenCalledWith honors matchers in received args (Review Focus #3)", () => {
+      const fn = mock.fn((..._args: unknown[]) => undefined);
+      fn({ id: any(Number) });
+      expect(fn).toHaveBeenCalledWith({ id: 1 });
     });
   });
 

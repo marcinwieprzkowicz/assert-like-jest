@@ -1,9 +1,9 @@
-import assert from "node:assert";
+import { equals } from "../asymmetric/equals.ts";
 
 /**
  * Checks whether a string or array contains an item.
  *
- * Strings use substring matching; arrays use deep equality.
+ * Strings use substring matching; arrays use asymmetric-aware deep equality.
  *
  * @param collection - a string or array to search
  * @param item - the substring or deeply compared element to look for
@@ -16,12 +16,5 @@ export function containsDeep(
   if (typeof collection === "string") {
     return collection.includes(String(item));
   }
-  return collection.some((element) => {
-    try {
-      assert.deepStrictEqual(element, item);
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  return collection.some((element) => equals(element, item));
 }

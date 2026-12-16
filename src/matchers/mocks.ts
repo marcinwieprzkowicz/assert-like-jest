@@ -1,5 +1,6 @@
 import assert from "node:assert";
 import { isMockFunction } from "../is-mock-function.ts";
+import { equals } from "../asymmetric/equals.ts";
 import { format } from "../utils/format.ts";
 import type { UnknownFunction } from "../types.ts";
 
@@ -44,14 +45,9 @@ export function buildMockMatchers<F extends UnknownFunction>(fn: unknown) {
         const { calls } = fn.mock;
         const match = calls.some((_call) => {
           if (_call.arguments.length !== values.length) return false;
-          return values.every((value, index) => {
-            try {
-              assert.deepStrictEqual(_call.arguments[index], value);
-              return true;
-            } catch {
-              return false;
-            }
-          });
+          return values.every((value, index) =>
+            equals(_call.arguments[index], value),
+          );
         });
         assert.ok(
           match,
@@ -72,7 +68,10 @@ export function buildMockMatchers<F extends UnknownFunction>(fn: unknown) {
           "Expected mock to have been called at least once",
         );
         const lastCallArgs = calls[calls.length - 1].arguments;
-        assert.deepStrictEqual(lastCallArgs, values);
+        assert.ok(
+          equals(lastCallArgs, values),
+          `Expected last call arguments to equal ${format(values)}, but received ${format(lastCallArgs)}`,
+        );
       } else {
         throw new TypeError(
           "toHaveBeenLastCalledWith() expects a Node.js mock function",
