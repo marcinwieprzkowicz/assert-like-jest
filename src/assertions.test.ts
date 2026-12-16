@@ -1,4 +1,5 @@
-import { describe, it } from "node:test";
+import assert from "node:assert";
+import { describe, it, mock } from "node:test";
 import { expect } from "./assertions.ts";
 
 describe("expect", () => {
@@ -21,5 +22,22 @@ describe("expect", () => {
     expect(fn).toThrow(/Cannot negate matcher "toBe"/);
     const fn2 = () => { not.toEqual({}); };
     expect(fn2).toThrow(/Cannot negate matcher "toEqual"/);
+  });
+});
+
+describe("expect asymmetric helpers", () => {
+  it("are attached to expect", () => {
+    assert.strictEqual(typeof expect.anything, "function");
+    assert.strictEqual(typeof expect.any, "function");
+    assert.ok(expect.any(String).asymmetricMatch("x"));
+    assert.ok(!expect.anything().asymmetricMatch(null));
+  });
+
+  it("keeps expect callable with matcher overloads", () => {
+    expect({ a: 1 }).toEqual({ a: 1 });                 // value overload still works
+    const fn = mock.fn((x: number) => x * 2);
+    fn(42);
+    expect(fn).toHaveBeenCalledTimes(1);                // mock overload still works
+    expect(fn).toHaveBeenCalledWith(42);
   });
 });

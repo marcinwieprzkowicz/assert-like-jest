@@ -2,6 +2,8 @@ import type { Mock } from "node:test";
 import { isMockFunction } from "./is-mock-function.ts";
 import { buildMockMatchers } from "./matchers/mocks.ts";
 import { buildValueMatchers } from "./matchers/build-value-matchers.ts";
+import { anything, any } from "./asymmetric/matchers.ts";
+import type { AsymmetricMatcher } from "./asymmetric/asymmetric-matcher.ts";
 import type {
   LooseMockFunction,
   UnknownFunction,
@@ -19,13 +21,25 @@ export function mocked<F extends UnknownFunction>(fn: unknown) {
   return fn;
 }
 
-export function expect<F extends UnknownFunction>(
+/**
+ * The shape of the `expect` export: the two matcher call signatures plus
+ * the asymmetric helpers (`anything`, `any`, and later ones attached by
+ * subsequent tasks) hanging off the same function object.
+ */
+export interface ExpectStatic {
+  <F extends UnknownFunction>(fn: Mock<F>): MockMatchers<F> & ValueMatchers;
+  (value: unknown): MockMatchers<LooseMockFunction> & ValueMatchers;
+  anything(): AsymmetricMatcher;
+  any(constructor: Function): AsymmetricMatcher;
+}
+
+function expectImpl<F extends UnknownFunction>(
   fn: Mock<F>,
 ): MockMatchers<F> & ValueMatchers;
-export function expect(
+function expectImpl(
   value: unknown,
 ): MockMatchers<LooseMockFunction> & ValueMatchers;
-export function expect(
+function expectImpl(
   fnOrValue: unknown,
 ): MockMatchers<LooseMockFunction> & ValueMatchers {
   // Unified Jest-style surface: every input gets both matcher sets. The mock
@@ -42,6 +56,11 @@ export function expect(
     }),
   };
 }
+
+export const expect: ExpectStatic = Object.assign(expectImpl, {
+  anything,
+  any,
+});
 
 /**
  * Wraps the merged `.not` object so accessing a matcher that has no
