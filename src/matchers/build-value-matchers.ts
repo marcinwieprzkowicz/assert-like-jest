@@ -77,7 +77,7 @@ export function buildValueMatchers(actual: unknown): ValueMatchers {
     },
 
     toBeInstanceOf(klass: Function) {
-      validateConstructor(klass);
+      validateConstructor(klass, "toBeInstanceOf");
       assert.ok(
         isInstanceOf(actual, klass),
         `Expected ${describeValue(actual)} to be an instance of ${klass.name}`,

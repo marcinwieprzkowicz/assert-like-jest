@@ -196,6 +196,11 @@ describe("buildValueMatchers", () => {
       buildValueMatchers(fn2).toThrow(/expects a class or constructor/);
     });
 
+    it("keeps the matcher name in the constructor validation message", () => {
+      const fn = () => { buildValueMatchers(new Error()).toBeInstanceOf(42 as unknown as Function); };
+      buildValueMatchers(fn).toThrow(/toBeInstanceOf\(\) expects a class or constructor/);
+    });
+
     it("accepts bound constructors", () => {
       class Bound {
         value = 1;

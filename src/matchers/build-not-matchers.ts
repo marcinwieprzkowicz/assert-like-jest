@@ -53,7 +53,7 @@ export function buildNotMatchers(notActual: unknown): NegatedValueMatchers {
     },
 
     toBeInstanceOf(klass: Function) {
-      validateConstructor(klass);
+      validateConstructor(klass, "toBeInstanceOf");
       assert.ok(
         !isInstanceOf(notActual, klass),
         `Expected ${describeValue(notActual)} not to be an instance of ${klass.name}`,
