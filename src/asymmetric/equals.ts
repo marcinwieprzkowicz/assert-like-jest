@@ -68,9 +68,9 @@ function equalsWithSeen(
     if (actual.length !== expected.length) {
       return false;
     }
-    // Own enumerable keys too: an array carrying extra own properties
-    // (`a.extra = 2`) must stay unequal to a plain one, exactly as
-    // isDeepStrictEqual says.
+    // Own enumerable keys too. Presence is checked for every key; values are
+    // compared here for non-index keys, while index values (and holes) are
+    // handled by the element loop below.
     const actualKeys = enumerableKeys(actual);
     const expectedKeys = enumerableKeys(expected);
     if (actualKeys.length !== expectedKeys.length) {
@@ -78,6 +78,12 @@ function equalsWithSeen(
     }
     for (const key of actualKeys) {
       if (!Object.prototype.propertyIsEnumerable.call(expected, key)) {
+        return false;
+      }
+      if (
+        !isArrayIndexKey(key) &&
+        !equalsWithSeen(actual[key], expected[key], seen)
+      ) {
         return false;
       }
     }
@@ -145,10 +151,15 @@ function isRepeatVisit(seen: SeenPairs, actual: object, expected: object): boole
 /**
  * Whether a value is a plain array (its prototype is `Array.prototype`).
  *
+ * The intersection type lets the fallback read arbitrary own keys — arrays
+ * can carry non-index properties, which the key walk compares.
+ *
  * @param value - the value to check
  * @returns true for plain arrays only
  */
-function isPlainArray(value: unknown): value is unknown[] {
+function isPlainArray(
+  value: unknown,
+): value is unknown[] & Record<PropertyKey, unknown> {
   return (
     Array.isArray(value) && Object.getPrototypeOf(value) === Array.prototype
   );
@@ -167,6 +178,27 @@ function isPlainObject(value: unknown): value is Record<PropertyKey, unknown> {
   }
   const proto: unknown = Object.getPrototypeOf(value);
   return proto === Object.prototype || proto === null;
+}
+
+/**
+ * Whether an own key of an array is a canonical array index — one of the
+ * keys the element loop already compares (holes included) — as opposed to a
+ * string or symbol key like `"extra"` that needs its own value comparison.
+ *
+ * @param key - an own property key
+ * @returns true for canonical indices such as `"0"` or `"42"`
+ */
+function isArrayIndexKey(key: PropertyKey): boolean {
+  if (typeof key !== "string") {
+    return false;
+  }
+  const index = Number(key);
+  return (
+    Number.isInteger(index) &&
+    index >= 0 &&
+    index < 2 ** 32 - 1 &&
+    String(index) === key
+  );
 }
 
 /**

@@ -33,6 +33,8 @@ describe("equals", () => {
     // typed as an array intersected with an optional own property instead.
     const withExtra: number[] & { extra?: unknown } = [1]; withExtra.extra = 2;
     assert.ok(!equals(withExtra, [1]));
+    const otherExtra: number[] & { extra?: unknown } = [1]; otherExtra.extra = 3;
+    assert.ok(!equals(withExtra, otherExtra));
   });
   it("handles BigInt, cycles, sparse arrays, symbol keys as before", () => {
     assert.ok(equals(10n, 10n));
