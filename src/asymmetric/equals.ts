@@ -81,6 +81,11 @@ function equalsWithSeen(
   }
 
   if (isPlainObject(actual) && isPlainObject(expected)) {
+    // Mixed prototypes ({} vs Object.create(null)) must stay unequal — the
+    // fast path says so for plain comparisons, and the fallback has to agree.
+    if (Object.getPrototypeOf(actual) !== Object.getPrototypeOf(expected)) {
+      return false;
+    }
     if (isRepeatVisit(seen, actual, expected)) {
       return true;
     }

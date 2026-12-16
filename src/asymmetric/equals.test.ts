@@ -27,6 +27,8 @@ describe("equals", () => {
     assert.ok(!equals(new Map([["a", 1]]), new Map([["a", 2]])));
     assert.ok(!equals(/a/, /b/));
     assert.ok(!equals(new Set([1]), new Set([2])));
+    assert.ok(!equals({}, Object.create(null)));
+    assert.ok(equals(Object.create(null), Object.create(null)));
   });
   it("handles BigInt, cycles, sparse arrays, symbol keys as before", () => {
     assert.ok(equals(10n, 10n));
