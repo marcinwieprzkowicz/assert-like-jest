@@ -29,6 +29,10 @@ describe("equals", () => {
     assert.ok(!equals(new Set([1]), new Set([2])));
     assert.ok(!equals({}, Object.create(null)));
     assert.ok(equals(Object.create(null), Object.create(null)));
+    // Arrays don't satisfy string index signatures, so the pin fixture is
+    // typed as an array intersected with an optional own property instead.
+    const withExtra: number[] & { extra?: unknown } = [1]; withExtra.extra = 2;
+    assert.ok(!equals(withExtra, [1]));
   });
   it("handles BigInt, cycles, sparse arrays, symbol keys as before", () => {
     assert.ok(equals(10n, 10n));

@@ -68,6 +68,19 @@ function equalsWithSeen(
     if (actual.length !== expected.length) {
       return false;
     }
+    // Own enumerable keys too: an array carrying extra own properties
+    // (`a.extra = 2`) must stay unequal to a plain one, exactly as
+    // isDeepStrictEqual says.
+    const actualKeys = enumerableKeys(actual);
+    const expectedKeys = enumerableKeys(expected);
+    if (actualKeys.length !== expectedKeys.length) {
+      return false;
+    }
+    for (const key of actualKeys) {
+      if (!Object.prototype.propertyIsEnumerable.call(expected, key)) {
+        return false;
+      }
+    }
     for (let i = 0; i < actual.length; i++) {
       const inActual = i in actual;
       if (inActual !== (i in expected)) {
@@ -163,7 +176,7 @@ function isPlainObject(value: unknown): value is Record<PropertyKey, unknown> {
  * @param value - a plain object
  * @returns its own enumerable keys
  */
-function enumerableKeys(value: Record<PropertyKey, unknown>): PropertyKey[] {
+function enumerableKeys(value: object): PropertyKey[] {
   return Reflect.ownKeys(value).filter((key) =>
     Object.prototype.propertyIsEnumerable.call(value, key),
   );
