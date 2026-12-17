@@ -65,6 +65,24 @@ expect(fn).not.toHaveBeenCalled();
 
 > **Note:** `.not` for `toBe`, `toEqual`, `toStrictEqual`, and `toThrow` is not yet implemented.
 
+### Asymmetric Matchers
+
+Helpers that describe an expected value instead of asserting directly:
+
+| Helper | Description |
+| --- | --- |
+| `expect.anything()` | Matches any value except `null` and `undefined` |
+| `expect.any(Constructor)` | Matches a primitive of the constructor's type, a boxed instance of it, or (for other constructors) an `instanceof` check |
+
+```ts
+const fn = mock.fn((x: number) => x * 2);
+fn(21);
+
+expect(fn).toHaveBeenCalledWith(expect.any(Number));
+```
+
+> **Note:** `expect.any(Object)` matches any `typeof === "object"` value, including `null` (Jest behavior). Matchers nest inside plain objects and arrays only — not inside class instances, `Map`, or `Set` (see `docs/gap-analysis.md`).
+
 ## `mocked()` Helper
 
 Type-guards a `node:test` mock function at runtime:

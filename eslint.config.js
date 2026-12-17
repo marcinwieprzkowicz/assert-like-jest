@@ -64,8 +64,9 @@ export default defineConfig(
   },
   {
     // `Function` is the idiomatic way to type class constructors
-    // (toBeInstanceOf, any). Scoped by directory, not by file name, so
-    // splitting a matcher file does not silently re-enable the rule.
+    // (toBeInstanceOf, any). Scoped to the files/directories that type
+    // constructors idiomatically, so splitting a matcher file does not
+    // silently re-enable the rule.
     files: [
       "src/types.ts",
       "src/matchers/**/*.ts",

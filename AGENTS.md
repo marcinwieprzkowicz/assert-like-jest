@@ -20,7 +20,10 @@ npm run test:static    # eslint ./src
 ## Architecture
 
 ```
-src/assertions.ts                    # exports: expect(), mocked()
+src/assertions.ts                    # exports: expect() (an ExpectStatic object) and mocked()
+src/asymmetric/asymmetric-matcher.ts # AsymmetricMatcher base class + isAsymmetricMatcher() $$typeof brand guard
+src/asymmetric/equals.ts             # equals(): Jest-compatible equality that gives asymmetric matchers their say
+src/asymmetric/matchers.ts           # expect.anything() and expect.any() helpers
 src/matchers/build-value-matchers.ts # value matchers (toBe … + P0) and the `.not` they expose
 src/matchers/build-not-matchers.ts   # negated matchers reachable via expect(value).not
 src/matchers/mocks.ts                # mock matchers: toHaveBeenCalled, toHaveBeenCalledTimes, toHaveBeenCalledWith, toHaveBeenLastCalledWith, lastCall, not
@@ -35,7 +38,7 @@ src/utils/get-length.ts              # reads .length for toHaveLength
 src/utils/format.ts                  # util.inspect failure messages (never throws on BigInt or cycles)
 ```
 
-- `expect(value)` is typed with overloads: `Mock<F>` → `MockMatchers<F> & ValueMatchers`, everything else → `MockMatchers<LooseMockFunction> & ValueMatchers` — a unified Jest-style surface where every input gets both matcher sets; mock matchers throw a clear `TypeError` when called on a non-mock.
+- `expect(value)` is typed with overloads: `Mock<F>` → `MockMatchers<F> & ValueMatchers`, everything else → `MockMatchers<LooseMockFunction> & ValueMatchers` — a unified Jest-style surface where every input gets both matcher sets; mock matchers throw a clear `TypeError` when called on a non-mock. `expect` itself is an `ExpectStatic` object — the callable plus attached asymmetric helpers (`expect.anything()`, `expect.any()`).
 - `isMockFunction()` checks the runtime `mock.calls` array — matchers throw `TypeError` if the guard fails rather than silently crashing. The check reads `fn.mock` via property access (not the `in` operator): current Node.js serves `mock` through an exotic `[[Get]]` that `in` cannot see.
 - `.not` support is partial: P0 value matchers (`toBeNull`, `toBeDefined`, `toBeUndefined`, `toHaveLength`, `toContainEqual`, `toBeInstanceOf`) and `toHaveBeenCalled()` support negation. `toBe`, `toEqual`, `toStrictEqual`, and `toThrow` do not yet.
 - **Where helpers go:** `src/utils/` when they know nothing about matchers; `src/matchers/` when an error message names one (e.g. `toBeInstanceOf() expects…`). Tests sit next to the module they cover: `build-value-matchers.test.ts`, `build-not-matchers.test.ts`, `assertions.test.ts`.
@@ -48,7 +51,7 @@ src/utils/format.ts                  # util.inspect failure messages (never thro
   - `@typescript-eslint/no-explicit-any` → `warn` (not error)
   - `@typescript-eslint/no-use-before-define` → `functions: false` (forward refs are common)
   - `@typescript-eslint/no-floating-promises` → `off` (matchers are sync)
-  - `@typescript-eslint/no-unsafe-function-type` → `off` for `src/types.ts` and `src/matchers/**/*.ts` (`Function` as a constructor type; scoped by directory so splitting a matcher file does not re-enable it)
+  - `@typescript-eslint/no-unsafe-function-type` → `off` in the files/directories that type constructors idiomatically: `src/types.ts`, `src/assertions.ts`, `src/matchers/**/*.ts`, `src/asymmetric/**/*.ts` (`Function` as a constructor type; scoped by files/directories so splitting a matcher file does not re-enable it)
   - `args: "after-used"` with `argsIgnorePattern: "^_"` (unused trailing params OK; underscore-prefixed params skipped)
 - Test files use Node's native test runner with `describe`/`it` — both must be imported from `node:test` (they are not globals).
 - Output goes to `dist/` (in `.gitignore`); the package exports `dist/assertions.js` and `dist/assertions.d.ts`.

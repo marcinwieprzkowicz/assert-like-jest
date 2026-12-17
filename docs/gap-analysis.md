@@ -35,12 +35,14 @@
 | --------------------------------- | ---------- | ------------------------------ |
 | `toMatch(regexp \| string)`       | Low        | Regex or substring matching    |
 | `toMatchObject(object)`           | Low-Medium | Partial object match           |
-| `expect.anything()`               | Low        | Matches any non-null/undefined |
-| `expect.any(Constructor)`         | Low        | Type constructor matcher       |
+| `expect.anything()`               | Low        | ✅ Matches any non-null/undefined |
+| `expect.any(Constructor)`         | Low        | ✅ Type constructor matcher       |
 | `expect.stringContaining(string)` | Low        | String includes check          |
 | `expect.stringMatching(pattern)`  | Low        | Regex/string match             |
 | `expect.closeTo(number, digits?)` | Low        | Float comparison               |
 | `expect.arrayOf(matcher)`         | Medium     | All array elements match       |
+
+> **Known limitation (PR 1):** basic nesting only — asymmetric matchers nest inside plain objects and arrays, **not** inside class instances, `Map` entries, or `Set` elements (Jest supports all of those). Full structural parity is deferred to a follow-up.
 
 ---
 
@@ -102,7 +104,7 @@
 
 - **Value matchers:** 10 total implemented (4 original + 5 P0 + `toBeUndefined`)
 - **Mock matchers:** 6 implemented (`toHaveBeenCalled`, `toHaveBeenCalledTimes`, `toHaveBeenCalledWith`, `toHaveBeenLastCalledWith`, `lastCall`, `not.toHaveBeenCalled()`)
-- **Top-level helpers:** `mocked()` and `expect()` exported
+- **Top-level helpers:** `mocked()` and `expect()` (an `ExpectStatic` object) exported, with `expect.anything()` and `expect.any(Constructor)`
 - **Type system:** Full type guards, overloads, and `.not` negation support for P0 value matchers
 - **No external dependencies** — only `node:test` and `node:assert`
 - **Test coverage:** 137 unit tests passing, ESLint clean, TypeScript strict mode
